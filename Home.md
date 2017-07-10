@@ -90,7 +90,18 @@ public class TestController {
 
 # 四、常用功能
 
-## 1. 定时任务
+## 1. RequestMapping方法参数
++ HttpRequest：本次请求的request对象
++ HttpResponse：本次请求的response对象
++ Session：会话session
++ FileEntity：接收文件上传方法的参数
++ @RequestParam注解参数：url参数注入，如：`http://localhost:8080/hello?name=zhukai`，使用`@RequestParam("name") String name`
++ @RequestHeader注解参数：request请求头参数注入
++ @RequestAttribute注解参数：表单参数注入
++ 
+ 
+
+## 2. 定时任务
 ```
 package com.zhukai.project.integration.demo.batch;
 
@@ -112,5 +123,5 @@ public class TestWorker {
 ```
 使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，@Scheduled注解有三个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
-+ fixedRate：执行的间隔时间，默认200
++ fixedRate：执行的间隔时间
 + fixedDelay：首次执行的延时，不设置时为fixedRate的值
