@@ -71,7 +71,7 @@ TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestC
 @Autowired
 private TestComponent1 component1;
 ```
-3. @RestController：在类上标记，声明该类为rest类，其类和方法可使用@RequestMapping注解，以提供rest服务。
+3. @RestController：嵌套@Component注解，在类上标记，声明该类为rest类，其类和方法可使用@RequestMapping注解，以提供rest服务。
 4. @RequestMapping：在类或方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上@RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
 ```
 @RestController
@@ -85,4 +85,6 @@ public class TestController {
     public Message getAuthorInfo() {...}
 }
 ```
-5. 
+5. @Service：嵌套@Component注解，在类上标记，声明该类为服务层，其方法可使用@Transactional注解。
+6. @Transactional：在方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
+
