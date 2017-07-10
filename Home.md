@@ -88,3 +88,29 @@ public class TestController {
 5. @Service：嵌套@Component注解，在类上标记，声明该类为服务层，其方法可使用@Transactional注解。
 6. @Transactional：在方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
 
+# 四、常用功能
+
+## 1. 定时任务
+```
+package com.zhukai.project.integration.demo.batch;
+
+import com.zhukai.framework.spring.integration.annotation.batch.Batcher;
+import com.zhukai.framework.spring.integration.annotation.batch.Scheduled;
+import org.apache.log4j.Logger;
+import java.util.concurrent.TimeUnit;
+
+@Batcher
+public class TestWorker {
+    private static Logger logger = Logger.getLogger(TestWorker.class);
+
+    //2分钟执行一次
+    @Scheduled(fixedRate = 2, timeUnit = TimeUnit.MINUTES)
+    public void test() {
+        logger.info("test batch ...");
+    }
+}
+```
+使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，@Scheduled注解有三个属性：
++ timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
++ fixedRate：执行的间隔时间，默认200
++ fixedDelay：首次执行的延时，不设置时为fixedRate的值
