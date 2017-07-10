@@ -41,7 +41,7 @@ ServerConfig配置
 |server.showSQL|是否显示执行的sql语句|false|
 |server.useNio |是否使用nio方式启动服务|true(建议true)|
 
-DataSource配置(目前仅支持MySQL)
+DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
 |配置名         |作用           |默认值|
 |:-------------|:-------------|:-----|
@@ -53,8 +53,36 @@ DataSource配置(目前仅支持MySQL)
 |datasource.minConn|连接池最小连接数|2|
 |datasource.maxConn|连接池最大连接数|100|
 
-# 三、注解使用
+# 三、核心注解使用
 
-1. 
+1. @Component：在类上标记，表示此类被bean工厂管理。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过@Autowired注解注入，或：
+```
+@Component
+public class TestComponent1{...}
 
-
+@Component("test2")
+public class TestComponent2{...}
+...
+TestComponent1 test1 = ComponentBeanFactory.getInstance().getBean(TestComponent1.class);
+TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestComponent2.class);
+```
+2. @Autowired：在类属性上标记，把各类beanFactory中对应的bean实例注入该属性，具有value属性，对应注册别名，若别名为类全名，则Autowired的value可省略，如：
+```
+@Autowired
+private TestComponent1 component1;
+```
+3. @RestController：在类上标记，声明该类为rest类，其类和方法可使用@RequestMapping注解，以提供rest服务。
+4. @RequestMapping：在类或方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上@RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
+```
+@RestController
+@RequestMapping("/test")
+public class TestController {
+    /**
+     * 请求路径为/test/getAuthorInfo
+     * 请求方式为GET
+     */
+    @RequestMapping("/getAuthorInfo", method = RequestType.GET)
+    public Message getAuthorInfo() {...}
+}
+```
+5. 
