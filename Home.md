@@ -43,15 +43,15 @@ ServerConfig配置
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
-|配置名         |作用           |默认值|
-|:-------------|:-------------|:-----|
+|配置名         |作用           |默认值    |
+|:-------------|:-------------|:--------|
 |datasource.driverClass   |数据库驱动 |null |
 |datasource.url|数据库连接url |null |
 |datasource.username|用户名 |null |
 |datasource.password|密码|null|
 |datasource.timeout|数据库连接超时时间|500(毫秒)|
-|datasource.minConn|连接池最小连接数|2|
-|datasource.maxConn|连接池最大连接数|100|
+|datasource.minConn|数据库连接池最小连接数|2|
+|datasource.maxConn|数据库连接池最大连接数|100|
 
 # 三、核心注解使用
 
@@ -254,5 +254,21 @@ public class UserBean {
 // ...省略get、set方法
 }
 ```
-### 规则说明：
-+ 
+### 规则说明
++ 表创建：实体上必须使用Entity注解，name是数据库中生成的表名，不指定name时，默认使用全小写的类名
++ 列创建：Entity类中所有的属性都会创建其对应的列，默认使用属性名作为列名，当有Id、GeneratedValue、Column注解标记属性时，会获得额外设置
+   - Id：设置此属性为主键
+   - GeneratedValue：设置列值自增长，用于整数类型的属性
+   - Column：name设置列名，length设置列长度，unique设置列值唯一(默认false)，nullable设置列值可为空(默认true)
++ 外键设置：直接使用其他的Entity类作为其属性，列类型会使用其他Entity类的id列的类型
++ 索引设置：使用Entity注解的indexes属性可添加一个或多个索引。indexes类型为Index注解数组，Index注解属性为：
+   - name：索引名称，不指定name会使用索引列名加其他字符串
+   - unique：是否为唯一索引，默认false
+   - isFull：是否为全文索引，默认false
+   - columns：为哪个或哪几个列创建(联合)索引，类型是字符串数组，存放类的属性名，在建索引时会转成列名
+例如，使用UserBean类
+```
+// 项目启动时会生成一个名为zk_user_INDEX_username_password的联合索引
+@Entity(name = "zk_user", indexes = {@Index(columns = {"username","password"})})
+public class UserBean {...}
+```
