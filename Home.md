@@ -310,6 +310,25 @@ CrudRepository<T, ID>接口方法介绍
 
 例如查询username为zhukai、password为123的所有用户：`userRepository.findAll(new Object[]{"username","zhukai","password","123"});`
 
+### (2) 自定义操作
+可在Repository类中加人自定义的方法
++ 通过方法名来定义查询条件：findBy+属性名(首字母大写)+Or/And+属性名(首字母大写)...，返回类型为List<T>或T(限制查询一条)，方法参数为按顺序的属性值，如：
+```
+ UserBean findByUsernameAndPassword(String username, String password);
+ List<UserBean> findByUsername(String username);
+ List<UserBean> findByUsernameOrPassword(String username, String password);
+ ...
+```
++ QueryCondition注解定义查询条件：设置QueryCondition的value属性为where后的查询添加，返回类型为List<T>或T(限制查询一条)，可使用？参数注入，如：
+```
+ @QueryCondition("rolebean.id is null or rolebean.level != ?")
+ List<UserBean> getAllUsersExcludeAdmin(Integer adminLevel);
+```
++ ExecuteUpdate注解自定义执行sql：设置ExecuteUpdate的value属性为需要执行的sql语句，返回类型为boolean，可使用？参数注入，如：
+```
+ @ExecuteUpdate("update userbean set money = ?")
+ boolean updateAllUserMoney(Double money);
+```
 
 
 
