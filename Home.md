@@ -90,7 +90,23 @@ public class TestController {
 7. @Singleton：嵌套Component注解，在类上标记，声明该类为单例，每次从beanFactory获取的该对象都是同一个。
 8. @Configure：在类上标记，声明该类为配置类，ServerConfig和DataSource为默认配置类，可通过`ConfigureBeanFactory.getInstance().getBean(ServerConfig.class)`或Autowired注解获得。该注解有三个属性：
 + value：类似Component注解的value
-+ 
++ properties：与配置类对应的配置文件名，默认application.properties
++ prefix：配置类的属性在配置文件中的前缀，如ServerConfig的前缀为server
+注：若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解
+```
+package com.zhukai.project.integration.demo;
+
+import com.zhukai.framework.spring.integration.SpringIntegration;
+import com.zhukai.framework.spring.integration.annotation.core.EnableConfigure;
+
+// 默认的application.properties可不用写进去
+@EnableConfigure("test.properties")
+public class Application {
+    public static void main(String[] args) {
+        SpringIntegration.run(Application.class);
+    }
+}
+```
 # 四、常用功能
 
 ## 1. `java -jar`命令启动项目
@@ -208,6 +224,6 @@ public class GlobalExceptionHandler {
     }
 }
 ```
-使用@ControllerAdvice标记类，@ExceptionHandler标记方法(可有多个方法)，ExceptionHandler注解有两个个属性：
+使用@ControllerAdvice标记类，@ExceptionHandler标记方法(可有多个方法)，ExceptionHandler注解有两个属性：
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
