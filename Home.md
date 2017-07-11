@@ -91,6 +91,7 @@ public class TestController {
 # 四、常用功能
 
 ## 1. RequestMapping方法参数
+注意：参数请使用封装类型，不要使用int、long等，方法参数可多个。
 + HttpRequest：本次请求的request对象
 + HttpResponse：本次请求的response对象
 + Session：会话session
@@ -98,7 +99,18 @@ public class TestController {
 + @RequestParam注解参数：url参数注入，如：`http://localhost:8080/hello?name=zhukai`，使用`@RequestParam("name") String name`
 + @RequestHeader注解参数：request请求头参数注入
 + @RequestAttribute注解参数：表单参数注入
-+ 
++ @RequestBody注解参数：在接收json数据时把json转成对象(使用com.google.gson)，如
+`@RequestBody UserBean userBean`或`@RequestBody JsonObject jsonObject`
++ @PathVariable注解参数：url的匹配参数注入，如：
+```
+@RequestMapping("/delete/{id}")
+public Message delete(@PathVariable("id") Integer id) throws Exception {
+   userRepository.delete(id);
+   return MessageBuilder.build(MessageCode.SUCCESS);
+}
+```
+url例`http://localhost:8080/delete/1001`
+
  
 
 ## 2. 定时任务
