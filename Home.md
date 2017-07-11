@@ -1,4 +1,4 @@
-# **开发文档**
+# **使用文档**
 
 # 一、静态文件资源
 静态资源需要放在项目resources下public目录下，例：
@@ -227,3 +227,32 @@ public class GlobalExceptionHandler {
 使用@ControllerAdvice标记类，@ExceptionHandler标记方法(可有多个方法)，ExceptionHandler注解有两个属性：
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
+
+# 五、类似spring-data-jpa的数据库操作
+## 1. java实体自动建表
+按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
+```
+package com.zhukai.project.integration.demo.domain.entity;
+
+import com.zhukai.framework.spring.integration.annotation.jpa.Column;
+import com.zhukai.framework.spring.integration.annotation.jpa.Entity;
+import com.zhukai.framework.spring.integration.annotation.jpa.GeneratedValue;
+import com.zhukai.framework.spring.integration.annotation.jpa.Id;
+
+@Entity(name = "zk_user")
+public class UserBean {
+
+    @Id
+    @GeneratedValue
+    private Integer id;
+
+    @Column(unique = true, nullable = false)
+    private String username;
+
+    private String password;
+
+// ...省略get、set方法
+}
+```
+### 规则说明：
++ 
