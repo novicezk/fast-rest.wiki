@@ -55,7 +55,7 @@ DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
 # 三、核心注解使用
 
-1. @Component：在类上标记，表示此类被bean工厂管理。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过@Autowired注解注入，或：
+1. @Component：在类上标记，表示此类被bean工厂管理。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过Autowired注解注入，或：
 ```
 @Component
 public class TestComponent1{...}
@@ -71,8 +71,8 @@ TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestC
 @Autowired
 private TestComponent1 component1;
 ```
-3. @RestController：嵌套@Component注解，在类上标记，声明该类为rest类，其类和方法可使用@RequestMapping注解，以提供rest服务。
-4. @RequestMapping：在rest类或其方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上@RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
+3. @RestController：嵌套Component注解，在类上标记，声明该类为rest类，其类和方法可使用RequestMapping注解，以提供rest服务。
+4. @RequestMapping：在rest类或其方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
 ```
 @RestController
 @RequestMapping("/test")
@@ -85,12 +85,41 @@ public class TestController {
     public Message getAuthorInfo() {...}
 }
 ```
-5. @Service：嵌套@Component注解，在类上标记，声明该类为服务层，其方法可使用@Transactional注解。
+5. @Service：嵌套Component注解，在类上标记，声明该类为服务层，其方法可使用Transactional注解。
 6. @Transactional：在服务层方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
-
+7. @Singleton：嵌套Component注解，在类上标记，声明该类为单例，每次从beanFactory获取的该对象都是同一个。
+8. @Configure：在类上标记，声明该类为配置类，ServerConfig和DataSource为默认配置类，可通过`ConfigureBeanFactory.getInstance().getBean(ServerConfig.class)`或Autowired注解获得。该注解有三个属性：
++ value：类似Component注解的value
++ 
 # 四、常用功能
 
-## 1. RequestMapping方法参数
+## 1. `java -jar`命令启动项目
+添加assembly插件，在pom文件的plugins加入assembly
+```
+   <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <!--项目启动入口-->
+                            <mainClass>com.Application</mainClass>
+                        </manifest>
+                    </archive>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+```
+在项目的主目录下执行`mvn assembly:assembly`，然后target下会有一个××-jar-with-dependencies.jar，`java -jar`可启动该jar包
+
+## 2. 框架已包含log4j，可在resources目录下配置[log4j.properties](https://zhukai-git.github.io/log4j.properties)
+
+## 3. RequestMapping方法参数
 注意：参数请使用封装类型，不要使用int、long等，方法参数可多个。
 + HttpRequest：本次请求的request对象
 + HttpResponse：本次请求的response对象
@@ -104,16 +133,39 @@ public class TestController {
 + @PathVariable注解参数：url的匹配参数注入，如：
 ```
 @RequestMapping("/delete/{id}")
-public Message delete(@PathVariable("id") Integer id) throws Exception {
+public void delete(@PathVariable("id") Integer id){
    userRepository.delete(id);
-   return MessageBuilder.build(MessageCode.SUCCESS);
 }
 ```
 url例`http://localhost:8080/delete/1001`
 
- 
+## 4. 文件上传下载(暂时不支持多文件上传)
+```
+package com.zhukai.project.integration.demo.web;
 
-## 2. 定时任务
+import com.zhukai.framework.spring.integration.annotation.web.PathVariable;
+import com.zhukai.framework.spring.integration.annotation.web.RequestMapping;
+import com.zhukai.framework.spring.integration.annotation.web.RestController;
+import com.zhukai.framework.spring.integration.constant.RequestType;
+import com.zhukai.framework.spring.integration.http.FileEntity;
+import com.zhukai.framework.spring.integration.util.Resources;
+
+@RestController
+@RequestMapping("/file")
+public class FileController {
+    @RequestMapping("/upload")
+    public Boolean upload(FileEntity uploadFile) {
+        Resources.saveFile(uploadFile);
+    }
+    @RequestMapping(value = "/download/{fileName}")
+    public FileEntity download(@PathVariable("fileName") String fileName){
+        return Resources.getFileEntityByTmp(fileName);
+    }
+}
+
+```
+
+## 5. 定时任务
 ```
 package com.zhukai.project.integration.demo.batch;
 
@@ -133,7 +185,29 @@ public class TestWorker {
     }
 }
 ```
-使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，@Scheduled注解有三个属性：
+使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
 + fixedRate：执行的间隔时间
 + fixedDelay：首次执行的延时，不设置时为fixedRate的值
+
+## 6. 全局异常处理
+```
+package com.zhukai.project.integration.demo;
+
+import com.zhukai.framework.spring.integration.annotation.web.ControllerAdvice;
+import com.zhukai.framework.spring.integration.annotation.web.ExceptionHandler;
+import com.zhukai.project.integration.demo.common.Message;
+import com.zhukai.project.integration.demo.common.MessageBuilder;
+import com.zhukai.project.integration.demo.common.MessageCode;
+
+@ControllerAdvice
+public class GlobalExceptionHandler {
+    @ExceptionHandler(Exception.class)
+    public Message exceptionHandler(Exception e) {
+        return MessageBuilder.build(MessageCode.SYSTEM_ERROR, e);
+    }
+}
+```
+使用@ControllerAdvice标记类，@ExceptionHandler标记方法(可有多个方法)，ExceptionHandler注解有两个个属性：
++ value：Throwable类型的数组，表示要捕获的异常类型
++ catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
