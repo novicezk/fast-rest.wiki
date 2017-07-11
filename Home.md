@@ -92,7 +92,10 @@ public class TestController {
 + value：类似Component注解的value
 + properties：与配置类对应的配置文件名，默认application.properties
 + prefix：配置类的属性在配置文件中的前缀，如ServerConfig的前缀为server
-注：若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解
+
+注：
+1. Properties类可通过`PropertiesBeanFactory.getProperties("application.properties")`或Autowired注解获得
+2. 若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解，Properties类亦可通过以上方法获得。
 ```
 package com.zhukai.project.integration.demo;
 
@@ -229,7 +232,7 @@ public class GlobalExceptionHandler {
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
 # 五、类似spring-data-jpa的数据库操作
-## 1. java实体自动建表
+## 1. 实体自动建表
 按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
 ```
 package com.zhukai.project.integration.demo.domain.entity;
@@ -272,3 +275,41 @@ public class UserBean {
 @Entity(name = "zk_user", indexes = {@Index(columns = {"username","password"})})
 public class UserBean {...}
 ```
+## 2. 数据库操作
+
+### (1) 预定义操作
+声明Repository类：使用@Repository标记一个接口，且继承CrudRepository接口，第一个泛型为要操作的Entity类，第二个泛型为该Entity类的Id注解标记的属性类型。此时，用@Autowired注入其他类，即可使用CrudRepository的接口方法操作数据库。
+```
+package com.zhukai.project.integration.demo.domain;
+
+import com.zhukai.framework.spring.integration.annotation.core.Repository;
+import com.zhukai.framework.spring.integration.jdbc.data.jpa.CrudRepository;
+import com.zhukai.project.integration.demo.domain.entity.UserBean;
+
+@Repository
+public interface UserRepository extends CrudRepository<UserBean, Integer> {
+
+}
+```
+CrudRepository<T, ID>接口方法介绍
+
+|方法|参数|说明|
+|:-----|:---------|:--------------|
+|save(T)|Entity对象|创建或修改Entity|
+|save(List<T>)|Entity集合|创建或修改Entity集合|
+|delete(ID)|Entity对象的id|删除此id的Entity|
+|delete(T)|Entity对象|删除此Entity|
+|count()|无|统计此类Entity的数量|
+|exists(ID)|Entity对象的id|检查此id的Entity是否存在|
+|exists(T)|Entity对象|检查此Entity是否存在|
+|exists(Object[])|{key,value,key,value...}数组|检查是否有满足此条件的Entity|
+|findOne(ID)|Entity对象的id|查询此id对应的Entity|
+|findAll()|无|查询所有的Entity|
+|findAll(List<ID>)|Entity对象的id集合|查询id在此集合中的所有Entity|
+|findAll(Object[])|{key,value,key,value...}数组|查询所有满足此条件的Entity|
+
+例如查询username为zhukai、password为123的所有用户：`userRepository.findAll(new Object[]{"username","zhukai","password","123"});`
+
+
+
+
