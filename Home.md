@@ -221,7 +221,7 @@ resources/public/upload.html
     <title>Upload</title>
 </head>
 <body>
-<form action="http://localhost:8080/file/upload" enctype="multipart/form-data" method="post">
+<form action="http://localhost:8080/file/uploadMulti" enctype="multipart/form-data" method="post">
     <input type="file" name="file"/>
     <input type="file" name="test"/>
     <input type="submit" value="上传"/>
