@@ -15,7 +15,7 @@ application.properties示例
 ```
 server.port=9001
 server.charset=utf-8
-server.fileTmp=/home/homolo/tmp
+server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
 server.fixedRate=300000
 server.showSQL=true
@@ -35,7 +35,7 @@ ServerConfig配置
 |:-------------|:-------------|:-----|
 |server.port   |启动端口号 |8080 |
 |server.charset|传输字符编码 |utf-8 |
-|server.fileTmp|文件上传下载的默认目录 |/tmp |
+|server.fileTmp|文件上传下载的默认目录 |/tmp/ |
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
 |server.fixedRate|session过时检测间隔|300000(毫秒)|
 |server.showSQL|是否显示执行的sql语句|false|
@@ -143,7 +143,8 @@ public class Application {
 + HttpRequest：本次请求的request对象
 + HttpResponse：本次请求的response对象
 + Session：会话session
-+ FileEntity：接收文件上传方法的参数
++ MultipartFile：单文件上传时，参数要加RequestParam注解，如`@RequestParam("file") MultipartFile multipartFile`，RequestParam的value属性为表单file组件的name
++ MultipartFile[]：多文件上传，不用添加RequestParam注解
 + @RequestParam注解参数：url参数注入，如：`http://localhost:8080/hello?name=zhukai`，使用`@RequestParam("name") String name`
 + @RequestHeader注解参数：request请求头参数注入
 + @RequestAttribute注解参数：表单参数注入
@@ -158,30 +159,75 @@ public void delete(@PathVariable("id") Integer id){
 ```
 url例`http://localhost:8080/delete/1001`
 
-## 4. 文件上传下载(暂时不支持多文件上传)
-```
-package com.zhukai.project.integration.demo.web;
+## 4. 文件上传下载
+集成了commons-fileupload，使用更方便
 
+FileController.java
+```
+package com;
+
+import com.zhukai.framework.spring.integration.annotation.core.Autowired;
 import com.zhukai.framework.spring.integration.annotation.web.PathVariable;
 import com.zhukai.framework.spring.integration.annotation.web.RequestMapping;
+import com.zhukai.framework.spring.integration.annotation.web.RequestParam;
 import com.zhukai.framework.spring.integration.annotation.web.RestController;
+import com.zhukai.framework.spring.integration.common.FileEntity;
+import com.zhukai.framework.spring.integration.common.MultipartFile;
+import com.zhukai.framework.spring.integration.config.ServerConfig;
 import com.zhukai.framework.spring.integration.constant.RequestType;
-import com.zhukai.framework.spring.integration.http.FileEntity;
 import com.zhukai.framework.spring.integration.util.Resources;
+import org.apache.log4j.Logger;
+import java.io.File;
+import java.io.FileNotFoundException;
 
 @RestController
 @RequestMapping("/file")
 public class FileController {
-    @RequestMapping("/upload")
-    public Boolean upload(FileEntity uploadFile) {
-        Resources.saveFile(uploadFile);
-    }
-    @RequestMapping(value = "/download/{fileName}")
-    public FileEntity download(@PathVariable("fileName") String fileName){
+    private static final Logger logger = Logger.getLogger(FileController.class);
+    @Autowired
+    private ServerConfig serverConfig;
+   
+    @RequestMapping(value = "/download/{fileName}", method = RequestType.GET)
+    public FileEntity download(@PathVariable("fileName") String fileName) throws FileNotFoundException {
         return Resources.getFileEntityByTmp(fileName);
+    }
+
+    @RequestMapping("/uploadMulti")
+    public Boolean uploadMulti(MultipartFile[] multipartFiles) throws Exception {
+        String tmp = serverConfig.getFileTmp();
+        for (MultipartFile multipartFile : multipartFiles) {
+            File file = new File(tmp + multipartFile.getOriginalFilename());
+            multipartFile.transferTo(file);
+        }
+        return true;
+    }
+
+    @RequestMapping("/upload")
+    public Boolean upload(@RequestParam("file") MultipartFile multipartFile) throws Exception {
+        String tmp = serverConfig.getFileTmp();
+        File file = new File(tmp + multipartFile.getOriginalFilename());
+        multipartFile.transferTo(file);
+        return true;
     }
 }
 
+```
+resources/public/upload.html
+```
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload</title>
+</head>
+<body>
+<form action="http://localhost:8080/file/upload" enctype="multipart/form-data" method="post">
+    <input type="file" name="file"/>
+    <input type="file" name="test"/>
+    <input type="submit" value="上传"/>
+</form>
+</body>
+</html>
 ```
 
 ## 5. 定时任务
@@ -329,6 +375,5 @@ CrudRepository<T, ID>接口方法介绍
  @ExecuteUpdate("update userbean set money = ?")
  boolean updateAllUserMoney(Double money);
 ```
-
 
 
