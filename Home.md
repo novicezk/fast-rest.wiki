@@ -97,16 +97,16 @@ public class TestController {
 1. Properties类可通过`PropertiesBeanFactory.getProperties("application.properties")`或Autowired注解获得
 2. 若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解，Properties类亦可通过以上方法获得。
 ```
-package com.zhukai.project.integration.demo;
+package com.zhukai.test.fast.rest.demo;
 
-import com.zhukai.framework.spring.integration.SpringIntegration;
-import com.zhukai.framework.spring.integration.annotation.core.EnableConfigure;
+import com.zhukai.framework.fast.rest.FastRestApplication;
+import com.zhukai.framework.fast.rest.annotation.core.EnableConfigure;
 
 // 默认的application.properties可不用写进去
 @EnableConfigure("test.properties")
 public class Application {
     public static void main(String[] args) {
-        SpringIntegration.run(Application.class);
+        FastRestApplication.run(Application.class);
     }
 }
 ```
@@ -164,18 +164,18 @@ url例`http://localhost:8080/delete/1001`
 
 FileController.java
 ```
-package com;
+package com.zhukai.test.fast.rest.demo.web;
 
-import com.zhukai.framework.spring.integration.annotation.core.Autowired;
-import com.zhukai.framework.spring.integration.annotation.web.PathVariable;
-import com.zhukai.framework.spring.integration.annotation.web.RequestMapping;
-import com.zhukai.framework.spring.integration.annotation.web.RequestParam;
-import com.zhukai.framework.spring.integration.annotation.web.RestController;
-import com.zhukai.framework.spring.integration.common.FileEntity;
-import com.zhukai.framework.spring.integration.common.MultipartFile;
-import com.zhukai.framework.spring.integration.config.ServerConfig;
-import com.zhukai.framework.spring.integration.constant.RequestType;
-import com.zhukai.framework.spring.integration.util.Resources;
+import com.zhukai.framework.fast.rest.annotation.core.Autowired;
+import com.zhukai.framework.fast.rest.annotation.web.PathVariable;
+import com.zhukai.framework.fast.rest.annotation.web.RequestMapping;
+import com.zhukai.framework.fast.rest.annotation.web.RequestParam;
+import com.zhukai.framework.fast.rest.annotation.web.RestController;
+import com.zhukai.framework.fast.rest.common.FileEntity;
+import com.zhukai.framework.fast.rest.common.MultipartFile;
+import com.zhukai.framework.fast.rest.config.ServerConfig;
+import com.zhukai.framework.fast.rest.constant.RequestType;
+import com.zhukai.framework.fast.rest.util.Resources;
 import org.apache.log4j.Logger;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -232,10 +232,10 @@ resources/public/upload.html
 
 ## 5. 定时任务
 ```
-package com.zhukai.project.integration.demo.batch;
+package com.zhukai.test.fast.rest.demo.batch;
 
-import com.zhukai.framework.spring.integration.annotation.batch.Batcher;
-import com.zhukai.framework.spring.integration.annotation.batch.Scheduled;
+import com.zhukai.framework.fast.rest.annotation.batch.Batcher;
+import com.zhukai.framework.fast.rest.annotation.batch.Scheduled;
 import org.apache.log4j.Logger;
 import java.util.concurrent.TimeUnit;
 
@@ -257,19 +257,20 @@ public class TestWorker {
 
 ## 6. 全局异常处理
 ```
-package com.zhukai.project.integration.demo;
+package com.zhukai.test.fast.rest.demo;
 
-import com.zhukai.framework.spring.integration.annotation.web.ControllerAdvice;
-import com.zhukai.framework.spring.integration.annotation.web.ExceptionHandler;
-import com.zhukai.project.integration.demo.common.Message;
-import com.zhukai.project.integration.demo.common.MessageBuilder;
-import com.zhukai.project.integration.demo.common.MessageCode;
+import com.zhukai.framework.fast.rest.annotation.web.ControllerAdvice;
+import com.zhukai.framework.fast.rest.annotation.web.ExceptionHandler;
+import org.apache.log4j.Logger;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger logger = Logger.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler(Exception.class)
-    public Message exceptionHandler(Exception e) {
-        return MessageBuilder.build(MessageCode.SYSTEM_ERROR, e);
+    public Boolean exceptionHandler(Exception e) {
+        logger.error(e);
+        return false;
     }
 }
 ```
@@ -281,12 +282,12 @@ public class GlobalExceptionHandler {
 ## 1. 实体自动建表
 按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
 ```
-package com.zhukai.project.integration.demo.domain.entity;
+package com.zhukai.test.fast.rest.demo.domain.entity;
 
-import com.zhukai.framework.spring.integration.annotation.jpa.Column;
-import com.zhukai.framework.spring.integration.annotation.jpa.Entity;
-import com.zhukai.framework.spring.integration.annotation.jpa.GeneratedValue;
-import com.zhukai.framework.spring.integration.annotation.jpa.Id;
+import com.zhukai.framework.fast.rest.annotation.jpa.Column;
+import com.zhukai.framework.fast.rest.annotation.jpa.Entity;
+import com.zhukai.framework.fast.rest.annotation.jpa.GeneratedValue;
+import com.zhukai.framework.fast.rest.annotation.jpa.Id;
 
 @Entity(name = "zk_user")
 public class UserBean {
@@ -326,11 +327,11 @@ public class UserBean {...}
 ### (1) 预定义操作
 声明Repository类：使用@Repository标记一个接口，且继承CrudRepository接口，第一个泛型为要操作的Entity类，第二个泛型为该Entity类的Id注解标记的属性类型。此时，用@Autowired注入其他类，即可使用CrudRepository的接口方法操作数据库。
 ```
-package com.zhukai.project.integration.demo.domain;
+package com.zhukai.test.fast.rest.demo.domain;
 
-import com.zhukai.framework.spring.integration.annotation.core.Repository;
-import com.zhukai.framework.spring.integration.jdbc.data.jpa.CrudRepository;
-import com.zhukai.project.integration.demo.domain.entity.UserBean;
+import com.zhukai.framework.fast.rest.annotation.core.Repository;
+import com.zhukai.framework.fast.rest.jdbc.data.jpa.CrudRepository;
+import com.zhukai.test.fast.rest.demo.domain.entity.UserBean;
 
 @Repository
 public interface UserRepository extends CrudRepository<UserBean, Integer> {
