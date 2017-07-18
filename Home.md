@@ -123,7 +123,7 @@ public class Application {
                     <archive>
                         <manifest>
                             <!--项目启动入口-->
-                            <mainClass>com.Application</mainClass>
+                            <mainClass>com.zhukai.test.fast.rest.demo.Application</mainClass>
                         </manifest>
                     </archive>
                     <descriptorRefs>
