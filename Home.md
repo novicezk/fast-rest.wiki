@@ -278,6 +278,9 @@ public class GlobalExceptionHandler {
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
+## 7. 更换项目favicon.ico
+把自己的favicon.ico图片放到项目的resources目录下
+
 # 五、类似spring-data-jpa的数据库操作
 ## 1. 实体自动建表
 按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
