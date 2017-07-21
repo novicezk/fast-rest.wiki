@@ -12,7 +12,7 @@
 application.properties文件用来配置ServerConfig和DataSource，放在resources目录下,
 
 application.properties示例
-```
+```properties
 server.port=9001
 server.charset=utf-8
 server.fileTmp=/home/homolo/tmp/
@@ -62,7 +62,7 @@ DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 # 三、核心注解使用
 
 1. @Component：在类上标记，表示此类被bean工厂管理。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过Autowired注解注入，或：
-```
+```java
 @Component
 public class TestComponent1{...}
 
@@ -73,13 +73,13 @@ TestComponent1 test1 = ComponentBeanFactory.getInstance().getBean(TestComponent1
 TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestComponent2.class);
 ```
 2. @Autowired：在类属性上标记，把各类beanFactory中对应的bean实例注入该属性，具有value属性，对应注册别名，若别名为类全名，则Autowired的value可省略，如：
-```
+```java
 @Autowired
 private TestComponent1 component1;
 ```
 3. @RestController：嵌套Component注解，在类上标记，声明该类为rest类，其类和方法可使用RequestMapping注解，以提供rest服务。
 4. @RequestMapping：在rest类或其方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
-```
+```java
 @RestController
 @RequestMapping("/test")
 public class TestController {
@@ -102,7 +102,7 @@ public class TestController {
 注：
 1. Properties类可通过`PropertiesBeanFactory.getProperties("application.properties")`或Autowired注解获得
 2. 若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解，Properties类亦可通过以上方法获得。
-```
+```java
 package com.zhukai.test.fast.rest.demo;
 
 import com.zhukai.framework.fast.rest.FastRestApplication;
@@ -120,7 +120,7 @@ public class Application {
 
 ## 1. `java -jar`命令启动项目
 添加assembly插件，在pom文件的plugins加入assembly
-```
+```xml
    <build>
         <plugins>
             <plugin>
@@ -157,7 +157,7 @@ public class Application {
 + @RequestBody注解参数：在接收json数据时把json转成对象(使用com.google.gson)，如
 `@RequestBody UserBean userBean`或`@RequestBody JsonObject jsonObject`
 + @PathVariable注解参数：url的匹配参数注入，如：
-```
+```java
 @RequestMapping("/delete/{id}")
 public void delete(@PathVariable("id") Integer id){
    userRepository.delete(id);
@@ -169,7 +169,7 @@ url例`http://localhost:8080/delete/1001`
 集成了commons-fileupload，使用更方便
 
 FileController.java
-```
+```java
 package com.zhukai.test.fast.rest.demo.web;
 
 import com.zhukai.framework.fast.rest.annotation.core.Autowired;
@@ -219,7 +219,7 @@ public class FileController {
 
 ```
 resources/public/upload.html
-```
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -237,7 +237,7 @@ resources/public/upload.html
 ```
 
 ## 5. 定时任务
-```
+```java
 package com.zhukai.test.fast.rest.demo.batch;
 
 import com.zhukai.framework.fast.rest.annotation.batch.Batcher;
@@ -262,7 +262,7 @@ public class TestWorker {
 + fixedDelay：首次执行的延时，不设置时为fixedRate的值
 
 ## 6. 全局异常处理
-```
+```java
 package com.zhukai.test.fast.rest.demo;
 
 import com.zhukai.framework.fast.rest.annotation.web.ControllerAdvice;
@@ -290,7 +290,7 @@ public class GlobalExceptionHandler {
 # 五、类似spring-data-jpa的数据库操作
 ## 1. 实体自动建表
 按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
-```
+```java
 package com.zhukai.test.fast.rest.demo.domain.entity;
 
 import com.zhukai.framework.fast.rest.annotation.jpa.Column;
@@ -326,7 +326,7 @@ public class UserBean {
    - isFull：是否为全文索引，默认false
    - columns：为哪个或哪几个列创建(联合)索引，类型是字符串数组，存放类的属性名，在建索引时会转成列名
 例如，使用UserBean类
-```
+```java
 // 项目启动时会生成一个名为zk_user_INDEX_username_password的联合索引
 @Entity(name = "zk_user", indexes = {@Index(columns = {"username","password"})})
 public class UserBean {...}
@@ -335,7 +335,7 @@ public class UserBean {...}
 
 ### (1) 预定义操作
 声明Repository类：使用@Repository标记一个接口，且继承CrudRepository接口，第一个泛型为要操作的Entity类，第二个泛型为该Entity类的Id注解标记的属性类型。此时，用@Autowired注入其他类，即可使用CrudRepository的接口方法操作数据库。
-```
+```java
 package com.zhukai.test.fast.rest.demo.domain;
 
 import com.zhukai.framework.fast.rest.annotation.core.Repository;
@@ -369,19 +369,19 @@ CrudRepository<T, ID>接口方法介绍
 ### (2) 自定义操作
 可在Repository类中加人自定义的方法
 + 通过方法名来定义查询条件：findBy+属性名(首字母大写)+Or/And+属性名(首字母大写)...，返回类型为List<T>或T(限制查询一条)，方法参数为按顺序的属性值，如：
-```
+```java
  UserBean findByUsernameAndPassword(String username, String password);
  List<UserBean> findByUsername(String username);
  List<UserBean> findByUsernameOrPassword(String username, String password);
  ...
 ```
 + QueryCondition注解定义查询条件：设置QueryCondition的value属性为where后的查询添加，返回类型为List<T>或T(限制查询一条)，可使用？参数注入，如：
-```
+```java
  @QueryCondition("rolebean.id is null or rolebean.level != ?")
  List<UserBean> getAllUsersExcludeAdmin(Integer adminLevel);
 ```
 + ExecuteUpdate注解自定义执行sql：设置ExecuteUpdate的value属性为需要执行的sql语句，返回类型为boolean，可使用？参数注入，如：
-```
+```java
  @ExecuteUpdate("update userbean set money = ?")
  boolean updateAllUserMoney(Double money);
 ```
