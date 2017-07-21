@@ -19,7 +19,10 @@ server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
 server.fixedRate=300000
 server.showSQL=true
-server.useNio=true
+server.useSSL=true
+server.keyStoreFile=keystore.p12
+server.keyStorePassword=zhukai
+server.needClientAuth=false
 
 datasource.driverClass=com.mysql.jdbc.Driver
 datasource.url=jdbc:mysql://localhost/test?useSSL=false
@@ -39,7 +42,10 @@ ServerConfig配置
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
 |server.fixedRate|session过时检测间隔|300000(毫秒)|
 |server.showSQL|是否显示执行的sql语句|false|
-|server.useNio |是否使用nio方式启动服务|true(建议true)|
+|server.useSSL |是否使用SSL|false|
+|server.keyStoreFile |resources目录下SSL证书文件名|null|
+|server.keyStorePassword |SSL证书密码|null|
+|server.needClientAuth |SSL是否双向认证|false|
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
@@ -278,7 +284,7 @@ public class GlobalExceptionHandler {
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
-## 7. 更换项目favicon.ico
+## 8. 更换项目favicon.ico
 把自己的favicon.ico图片放到项目的resources目录下
 
 # 五、类似spring-data-jpa的数据库操作
