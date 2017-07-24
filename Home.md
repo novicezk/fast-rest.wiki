@@ -179,8 +179,8 @@ import com.zhukai.framework.fast.rest.annotation.web.RequestParam;
 import com.zhukai.framework.fast.rest.annotation.web.RestController;
 import com.zhukai.framework.fast.rest.common.FileEntity;
 import com.zhukai.framework.fast.rest.common.MultipartFile;
+import com.zhukai.framework.fast.rest.common.RequestType;
 import com.zhukai.framework.fast.rest.config.ServerConfig;
-import com.zhukai.framework.fast.rest.constant.RequestType;
 import com.zhukai.framework.fast.rest.util.Resources;
 import org.apache.log4j.Logger;
 import java.io.File;
@@ -385,5 +385,4 @@ CrudRepository<T, ID>接口方法介绍
  @ExecuteUpdate("update userbean set money = ?")
  boolean updateAllUserMoney(Double money);
 ```
-
 
