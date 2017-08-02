@@ -43,10 +43,10 @@ ServerConfig配置
 |server.fixedRate|session过时检测间隔|300000(毫秒)|
 |server.showSQL|是否显示执行的sql语句|false|
 |server.useSSL |是否使用SSL|false|
-|server.keyStoreFile |resources目录下SSL证书文件名|null|
+|server.keyStoreFile |SSL证书文件名|null|
 |server.keyStorePassword |SSL证书密码|null|
 |server.needClientAuth |SSL是否双向认证|false|
-
+SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
 |配置名         |作用           |默认值    |
