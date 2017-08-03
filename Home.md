@@ -1,11 +1,13 @@
 # **使用文档**
 
-# 一、静态文件资源
-静态资源需要放在项目resources下public目录下，例：
+# 一、文件资源
+1. 项目web静态资源(html、css、js等)，放在项目resources/public目录下，例：
 
 ![](https://zhukai-git.github.io/static_file.png)
 
-服务启动后访问如：`http://ip:port/public/login.html`
+服务启动后访问：`http://ip:port/public/login.html`
+
+2. 服务器静态资源，放在server.fileTmp配置的文件夹中，服务启动后访问：`http://ip:port/static/test.jpg`
 
 # 二、项目配置
 
@@ -45,9 +47,7 @@ ServerConfig配置
 |server.keyStorePassword |SSL证书密码|null|
 |server.needClientAuth |SSL是否双向认证|false|
 
-ps:
-- SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）
-- 项目启动后会开启静态资源服务，文件夹为server.fileTmp配置值，通过[localhost:8080/static/test.jpg](http://localhost:8080/static/test.jpg)来访问
+* SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)） *
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
