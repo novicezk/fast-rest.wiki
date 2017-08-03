@@ -47,7 +47,7 @@ ServerConfig配置
 |server.keyStorePassword |SSL证书密码|null|
 |server.needClientAuth |SSL是否双向认证|false|
 
-* SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)） *
+*SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）*
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
