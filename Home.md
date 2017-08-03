@@ -18,7 +18,6 @@ server.charset=utf-8
 server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
 server.fixedRate=300000
-server.showSQL=true
 server.useSSL=true
 server.keyStoreFile=keystore.p12
 server.keyStorePassword=zhukai
@@ -41,13 +40,14 @@ ServerConfig配置
 |server.fileTmp|文件上传下载的默认目录 |/tmp/ |
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
 |server.fixedRate|session过时检测间隔|300000(毫秒)|
-|server.showSQL|是否显示执行的sql语句|false|
 |server.useSSL |是否使用SSL|false|
 |server.keyStoreFile |SSL证书文件名|null|
 |server.keyStorePassword |SSL证书密码|null|
 |server.needClientAuth |SSL是否双向认证|false|
 
-SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）
+ps:
+- SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）
+- 项目启动后会开启静态资源服务，文件夹为server.fileTmp配置值，通过[localhost:8080/static/test.jpg](http://localhost:8080/static/test.jpg)来访问
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
