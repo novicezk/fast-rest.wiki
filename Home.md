@@ -144,7 +144,15 @@ public class Application {
 ```
 在项目的主目录下执行`mvn assembly:assembly`，然后target下会有一个××-jar-with-dependencies.jar，`java -jar`可启动该jar包
 
-## 2. 框架已包含log4j，可在resources目录下配置[log4j.properties](https://zhukai-git.github.io/log4j.properties)
+## 2. 框架已包含slf4j-log4j，可在resources目录下配置log4j.properties来替换默认的配置
+
+logger使用：
+```java
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+...
+Logger logger = LoggerFactory.getLogger(Test.class);
+```
 
 ## 3. RequestMapping方法参数
 注意：参数请使用封装类型，不要使用int、long等，方法参数可多个。
