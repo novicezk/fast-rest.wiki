@@ -19,7 +19,6 @@ server.port=9001
 server.charset=utf-8
 server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
-server.fixedRate=300000
 server.useSSL=true
 server.keyStoreFile=keystore.p12
 server.keyStorePassword=zhukai
@@ -41,7 +40,6 @@ ServerConfig配置
 |server.charset|传输字符编码 |utf-8 |
 |server.fileTmp|文件上传下载的默认目录 |/tmp/ |
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
-|server.fixedRate|session过时检测间隔|300000(毫秒)|
 |server.useSSL |是否使用SSL|false|
 |server.keyStoreFile |SSL证书文件名|null|
 |server.keyStorePassword |SSL证书密码|null|
@@ -269,7 +267,7 @@ public class TestWorker {
 使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
 + fixedRate：执行的间隔时间
-+ fixedDelay：首次执行的延时，不设置时为fixedRate的值
++ fixedDelay：首次执行的延时，默认为0，立即执行
 
 ## 6. 全局异常处理
 ```java
