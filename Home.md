@@ -162,8 +162,8 @@ Logger logger = LoggerFactory.getLogger(Test.class);
 + @RequestParam注解参数：url参数注入，如：`http://localhost:8080/hello?name=zhukai`，使用`@RequestParam("name") String name`
 + @RequestHeader注解参数：request请求头参数注入
 + @RequestAttribute注解参数：表单参数注入
-+ @RequestBody注解参数：在接收json数据时把json转成对象(使用com.google.gson)，如
-`@RequestBody UserBean userBean`或`@RequestBody JsonObject jsonObject`
++ @RequestBody注解参数：在接收json数据时把json转成bean或JSONObject(使用org.json和jackson)，如
+`@RequestBody UserBean userBean`或`@RequestBody JSONObject jsonObject`
 + @PathVariable注解参数：url的匹配参数注入，如：
 ```java
 @RequestMapping("/delete/{id}")
@@ -250,12 +250,13 @@ package com.zhukai.test.fast.rest.demo.batch;
 
 import com.zhukai.framework.fast.rest.annotation.batch.Batcher;
 import com.zhukai.framework.fast.rest.annotation.batch.Scheduled;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.util.concurrent.TimeUnit;
 
 @Batcher
 public class TestWorker {
-    private static Logger logger = Logger.getLogger(TestWorker.class);
+    private static final Logger logger = LoggerFactory.getLogger(TestWorker.class);
 
     //2分钟执行一次
     @Scheduled(fixedRate = 2, timeUnit = TimeUnit.MINUTES)
@@ -275,15 +276,16 @@ package com.zhukai.test.fast.rest.demo;
 
 import com.zhukai.framework.fast.rest.annotation.web.ControllerAdvice;
 import com.zhukai.framework.fast.rest.annotation.web.ExceptionHandler;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
-    private static final Logger logger = Logger.getLogger(GlobalExceptionHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(Exception.class)
     public Boolean exceptionHandler(Exception e) {
-        logger.error(e);
+        logger.error("error", e);
         return false;
     }
 }
