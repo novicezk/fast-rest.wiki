@@ -5,9 +5,22 @@
 
 ![](https://zhukai-git.github.io/static_file.png)
 
-服务启动后访问：`http://ip:port/public/login.html`
+服务启动后访问：`http://ip:port/login.html`
 
-2. 服务器静态资源，放在server.fileTmp配置的文件夹中，服务启动后访问：`http://ip:port/static/test.jpg`
+2. 服务器静态资源，可开启资源服务
+```java
+import com.zhukai.framework.fast.rest.FastRestApplication;
+import com.zhukai.framework.fast.rest.annotation.core.EnableStaticServer;
+
+@EnableStaticServer("/data")
+public class Application {
+	public static void main(String[] args) {
+		FastRestApplication.run(Application.class);
+	}
+}
+
+```
+使用EnableStaticServer注解启动类，把本机/data目录下文件供页面访问，服务启动后：`http://ip:port/static/test.jpg`
 
 # 二、项目配置
 
@@ -19,6 +32,7 @@ server.port=9001
 server.charset=utf-8
 server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
+server.welcomePage=index.html
 server.useSSL=true
 server.keyStoreFile=keystore.p12
 server.keyStorePassword=zhukai
@@ -40,6 +54,7 @@ ServerConfig配置
 |server.charset|传输字符编码 |utf-8 |
 |server.fileTmp|文件上传下载的默认目录 |/tmp/ |
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
+|server.welcomePage|访问`http://ip:port`的页面 |index.html |
 |server.useSSL |是否使用SSL|false|
 |server.keyStoreFile |SSL证书文件名|null|
 |server.keyStorePassword |SSL证书密码|null|
@@ -168,7 +183,6 @@ Logger logger = LoggerFactory.getLogger(Test.class);
 ```java
 @RequestMapping("/delete/{id}")
 public void delete(@PathVariable("id") Integer id){
-   userRepository.delete(id);
 }
 ```
 url例`http://localhost:8080/delete/1001`
@@ -203,7 +217,8 @@ public class FileController {
    
     @RequestMapping(value = "/download/{fileName}", method = RequestType.GET)
     public FileEntity download(@PathVariable("fileName") String fileName) throws FileNotFoundException {
-        return Resources.getFileEntityByTmp(fileName);
+        File file = Resources.getResourceByTmp(fileName);
+        return new FileEntity(file.getName(), new FileInputStream(file));
     }
 
     @RequestMapping("/uploadMulti")
@@ -248,13 +263,15 @@ resources/public/upload.html
 ```java
 package com.zhukai.test.fast.rest.demo.batch;
 
-import com.zhukai.framework.fast.rest.annotation.batch.Batcher;
-import com.zhukai.framework.fast.rest.annotation.batch.Scheduled;
+import com.zhukai.framework.fast.rest.annotation.core.Component;
+import com.zhukai.framework.fast.rest.annotation.core.Scheduled;
+import com.zhukai.framework.fast.rest.annotation.core.Singleton;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.concurrent.TimeUnit;
 
-@Batcher
+@Component
+@Singleton
 public class TestWorker {
     private static final Logger logger = LoggerFactory.getLogger(TestWorker.class);
 
@@ -265,7 +282,7 @@ public class TestWorker {
     }
 }
 ```
-使用@Batcher标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
+使用@Component标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
 + fixedRate：执行的间隔时间
 + fixedDelay：首次执行的延时，默认为0，立即执行
