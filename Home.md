@@ -311,7 +311,23 @@ public class GlobalExceptionHandler {
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
-## 7. 更换项目favicon.ico
+## 7. 项目启动初始化
+```java
+import com.zhukai.framework.fast.rest.annotation.core.Component;
+import com.zhukai.framework.fast.rest.annotation.core.Initialize;
+
+@Component
+public class ProjectInit {
+
+	@Initialize
+	public void init() {
+		System.out.println("do something ...");
+	}
+}
+```
+使用@Component标记类，@Initialize标记方法(可有多个方法)，Initialize有seq属性，表示初始化顺序，默认为0，从小到大执行
+
+## 8. 更换项目favicon.ico
 把自己的favicon.ico图片放到项目的resources目录下
 
 # 五、类似spring-data-jpa的数据库操作
