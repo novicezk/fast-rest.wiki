@@ -32,7 +32,7 @@ server.port=9001
 server.charset=utf-8
 server.fileTmp=/home/homolo/tmp/
 server.sessionTimeout=1800000
-server.welcomePage=index.html
+server.indexPage=index.html
 server.useSSL=true
 server.keyStoreFile=keystore.p12
 server.keyStorePassword=zhukai
@@ -54,13 +54,14 @@ ServerConfig配置
 |server.charset|传输字符编码 |utf-8 |
 |server.fileTmp|文件上传下载的默认目录 |/tmp/ |
 |server.sessionTimeout|session过期时间|1800000(毫秒)|
-|server.welcomePage|访问`http://ip:port`的页面 |index.html |
+|server.indexPage|访问`http://ip:port`的页面 |index.html |
 |server.useSSL |是否使用SSL|false|
 |server.keyStoreFile |SSL证书文件名|null|
 |server.keyStorePassword |SSL证书密码|null|
 |server.needClientAuth |SSL是否双向认证|false|
 
-*SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）*
++ *indexPage页面需放在resources/public的一级目录下*
++ *SSL证书需放在resources目录下，且只支持DER编码（[Apache/OpenSSL证书转JKS文件](https://www.myssl.cn/tools/merge-jks-cert.html)）*
 
 DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
