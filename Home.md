@@ -226,10 +226,15 @@ public class WebInterceptor {
 	}
 }
 ```
-使用@Aspect标记类，@Around标记方法(可有多个方法)，Scheduled注解以下属性：
+使用@Aspect标记类，@Around标记方法(可有多个方法)，Around注解以下属性：
++ packages：所要拦截类的包名
++ classes：所要拦截的具体类
++ classAnnotations：要拦截类的注解
++ methodAnnotations：要拦截的方法注解
++ methodNames：要拦截的方法名
++ seq 拦截顺序
 
-
-## 5. 文件上传下载
+## 6. 文件上传下载
 集成了commons-fileupload，使用更方便
 
 FileController.java
@@ -301,7 +306,7 @@ resources/public/upload.html
 </html>
 ```
 
-## 5. 定时任务
+## 7. 定时任务
 ```java
 package com.zhukai.test.fast.rest.demo.batch;
 
@@ -329,7 +334,7 @@ public class TestWorker {
 + fixedRate：执行的间隔时间
 + fixedDelay：首次执行的延时，默认为0，立即执行
 
-## 6. 全局异常处理
+## 8. 全局异常处理
 ```java
 package com.zhukai.test.fast.rest.demo;
 
@@ -353,7 +358,7 @@ public class GlobalExceptionHandler {
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
-## 7. 项目启动初始化
+## 9. 项目启动初始化
 ```java
 import com.zhukai.framework.fast.rest.annotation.core.Component;
 import com.zhukai.framework.fast.rest.annotation.core.Initialize;
@@ -369,7 +374,7 @@ public class ProjectInit {
 ```
 使用@Component标记类，@Initialize标记方法(可有多个方法)，Initialize有seq属性，表示初始化顺序，默认为0，从小到大执行
 
-## 8. 更换项目favicon.ico
+## 10. 更换项目favicon.ico
 把自己的favicon.ico图片放到项目的resources目录下
 
 # 五、类似spring-data-jpa的数据库操作
