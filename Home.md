@@ -193,7 +193,41 @@ url例`http://localhost:8080/delete/1001`
 HttpServletRequest request = HttpContext.getInstance().getRequest();
 HttpResponse response = HttpContext.getInstance().getResponse();
 ```
-## 4. request和response对象获取
+## 5. aop拦截器
+```java
+import com.zhukai.framework.fast.rest.annotation.core.Around;
+import com.zhukai.framework.fast.rest.annotation.core.Aspect;
+import com.zhukai.framework.fast.rest.annotation.web.RequestMapping;
+import com.zhukai.framework.fast.rest.proxy.InterceptorPoint;
+import com.zhukai.test.fast.rest.demo.common.MessageBuilder;
+import com.zhukai.test.fast.rest.demo.common.MessageCode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+@Aspect
+public class WebInterceptor {
+	private static final Logger logger = LoggerFactory.getLogger(WebInterceptor.class);
+
+	@Around(packages = "com.zhukai.test.fast.rest.demo.web", methodAnnotations = RequestMapping.class)
+	public Object Interceptor(InterceptorPoint point) {
+		long beginTime = System.currentTimeMillis();
+		String methodName = point.getSignature().getMethod().getName();
+		logger.info("请求方法：" + methodName);
+		Object result;
+		try {
+			result = point.proceed();
+		} catch (Throwable throwable) {
+			logger.info("exception: ", throwable);
+			return MessageBuilder.build(MessageCode.SYSTEM_ERROR);
+		}
+		long costMs = System.currentTimeMillis() - beginTime;
+		logger.info(methodName + " 请求结束，耗时：" + costMs + "ms" + "。result：" + result);
+		return result;
+	}
+}
+```
+使用@Aspect标记类，@Around标记方法(可有多个方法)，Scheduled注解以下属性：
+
 
 ## 5. 文件上传下载
 集成了commons-fileupload，使用更方便
