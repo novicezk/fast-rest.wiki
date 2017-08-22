@@ -107,8 +107,8 @@ public class TestController {
     public Message getAuthorInfo() {...}
 }
 ```
-5. @Service：嵌套Component注解，在类上标记，声明该类为服务层，其方法可使用Transactional注解。
-6. @Transactional：在服务层方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
+5. @Service：嵌套Component注解，在类上标记，声明该类为服务层。
+6. @Transactional：在方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
 7. @Singleton：嵌套Component注解，在类上标记，声明该类为单例，每次从beanFactory获取的该对象都是同一个。
 8. @Configure：在类上标记，声明该类为配置类，ServerConfig和DataSource为默认配置类，可通过`ConfigureBeanFactory.getInstance().getBean(ServerConfig.class)`或Autowired注解获得。该注解有三个属性：
 + value：类似Component注解的value
@@ -188,7 +188,14 @@ public void delete(@PathVariable("id") Integer id){
 ```
 url例`http://localhost:8080/delete/1001`
 
-## 4. 文件上传下载
+## 4. request和response对象获取
+```java
+HttpServletRequest request = HttpContext.getInstance().getRequest();
+HttpResponse response = HttpContext.getInstance().getResponse();
+```
+## 4. request和response对象获取
+
+## 5. 文件上传下载
 集成了commons-fileupload，使用更方便
 
 FileController.java
