@@ -9,16 +9,12 @@
 
 2. 服务器静态资源，可开启资源服务
 ```java
-import com.zhukai.framework.fast.rest.FastRestApplication;
-import com.zhukai.framework.fast.rest.annotation.core.EnableStaticServer;
-
 @EnableStaticServer("/data")
 public class Application {
 	public static void main(String[] args) {
 		FastRestApplication.run(Application.class);
 	}
 }
-
 ```
 使用EnableStaticServer注解启动类，把本机/data目录下文件供页面访问，服务启动后：`http://ip:port/static/test.jpg`
 
@@ -119,11 +115,6 @@ public class TestController {
 1. Properties类可通过`PropertiesBeanFactory.getProperties("application.properties")`或Autowired注解获得
 2. 若使用application.properties之外的配置文件，需要在项目入口类添加EnableConfigure注解，Properties类亦可通过以上方法获得。
 ```java
-package com.zhukai.test.fast.rest.demo;
-
-import com.zhukai.framework.fast.rest.FastRestApplication;
-import com.zhukai.framework.fast.rest.annotation.core.EnableConfigure;
-
 // 默认的application.properties可不用写进去
 @EnableConfigure("test.properties")
 public class Application {
@@ -195,15 +186,6 @@ HttpResponse response = HttpContext.getInstance().getResponse();
 ```
 ## 5. aop拦截器：可用作请求过滤、方法侦听等，同个方法可设置多个拦截器
 ```java
-import com.zhukai.framework.fast.rest.annotation.core.Around;
-import com.zhukai.framework.fast.rest.annotation.core.Aspect;
-import com.zhukai.framework.fast.rest.annotation.web.RequestMapping;
-import com.zhukai.framework.fast.rest.proxy.InterceptorPoint;
-import com.zhukai.test.fast.rest.demo.common.MessageBuilder;
-import com.zhukai.test.fast.rest.demo.common.MessageCode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 @Aspect
 public class WebInterceptor {
 	private static final Logger logger = LoggerFactory.getLogger(WebInterceptor.class);
@@ -241,22 +223,6 @@ public class WebInterceptor {
 
 FileController.java
 ```java
-package com.zhukai.test.fast.rest.demo.web;
-
-import com.zhukai.framework.fast.rest.annotation.core.Autowired;
-import com.zhukai.framework.fast.rest.annotation.web.PathVariable;
-import com.zhukai.framework.fast.rest.annotation.web.RequestMapping;
-import com.zhukai.framework.fast.rest.annotation.web.RequestParam;
-import com.zhukai.framework.fast.rest.annotation.web.RestController;
-import com.zhukai.framework.fast.rest.common.FileEntity;
-import com.zhukai.framework.fast.rest.common.MultipartFile;
-import com.zhukai.framework.fast.rest.common.RequestType;
-import com.zhukai.framework.fast.rest.config.ServerConfig;
-import com.zhukai.framework.fast.rest.util.Resources;
-import org.apache.log4j.Logger;
-import java.io.File;
-import java.io.FileNotFoundException;
-
 @RestController
 @RequestMapping("/file")
 public class FileController {
@@ -310,15 +276,6 @@ resources/public/upload.html
 
 ## 7. 定时任务
 ```java
-package com.zhukai.test.fast.rest.demo.batch;
-
-import com.zhukai.framework.fast.rest.annotation.core.Component;
-import com.zhukai.framework.fast.rest.annotation.core.Scheduled;
-import com.zhukai.framework.fast.rest.annotation.core.Singleton;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import java.util.concurrent.TimeUnit;
-
 @Component
 @Singleton
 public class TestWorker {
@@ -338,13 +295,6 @@ public class TestWorker {
 
 ## 8. 全局异常处理
 ```java
-package com.zhukai.test.fast.rest.demo;
-
-import com.zhukai.framework.fast.rest.annotation.web.ControllerAdvice;
-import com.zhukai.framework.fast.rest.annotation.web.ExceptionHandler;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 @ControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -362,9 +312,6 @@ public class GlobalExceptionHandler {
 
 ## 9. 项目启动初始化
 ```java
-import com.zhukai.framework.fast.rest.annotation.core.Component;
-import com.zhukai.framework.fast.rest.annotation.core.Initialize;
-
 @Component
 public class ProjectInit {
 
@@ -383,13 +330,6 @@ public class ProjectInit {
 ## 1. 实体自动建表
 按一定的规则创建javabean，在项目启动时会在数据库生成与之对应的表，如：
 ```java
-package com.zhukai.test.fast.rest.demo.domain.entity;
-
-import com.zhukai.framework.fast.rest.annotation.jpa.Column;
-import com.zhukai.framework.fast.rest.annotation.jpa.Entity;
-import com.zhukai.framework.fast.rest.annotation.jpa.GeneratedValue;
-import com.zhukai.framework.fast.rest.annotation.jpa.Id;
-
 @Entity(name = "zk_user")
 public class UserBean {
 
@@ -428,12 +368,6 @@ public class UserBean {...}
 ### (1) 预定义操作
 声明Repository类：使用@Repository标记一个接口，且继承CrudRepository接口，第一个泛型为要操作的Entity类，第二个泛型为该Entity类的Id注解标记的属性类型。此时，用@Autowired注入其他类，即可使用CrudRepository的接口方法操作数据库。
 ```java
-package com.zhukai.test.fast.rest.demo.domain;
-
-import com.zhukai.framework.fast.rest.annotation.core.Repository;
-import com.zhukai.framework.fast.rest.jdbc.data.jpa.CrudRepository;
-import com.zhukai.test.fast.rest.demo.domain.entity.UserBean;
-
 @Repository
 public interface UserRepository extends CrudRepository<UserBean, Integer> {
 
