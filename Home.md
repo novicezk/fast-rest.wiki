@@ -193,7 +193,7 @@ url例`http://localhost:8080/delete/1001`
 HttpServletRequest request = HttpContext.getInstance().getRequest();
 HttpResponse response = HttpContext.getInstance().getResponse();
 ```
-## 5. aop拦截器
+## 5. aop拦截器：可用作请求过滤、方法侦听等，同个方法可设置多个拦截器
 ```java
 import com.zhukai.framework.fast.rest.annotation.core.Around;
 import com.zhukai.framework.fast.rest.annotation.core.Aspect;
@@ -227,12 +227,14 @@ public class WebInterceptor {
 }
 ```
 使用@Aspect标记类，@Around标记方法(可有多个方法)，Around注解以下属性：
-+ packages：所要拦截类的包名
-+ classes：所要拦截的具体类
-+ classAnnotations：要拦截类的注解
-+ methodAnnotations：要拦截的方法注解
-+ methodNames：要拦截的方法名
-+ seq 拦截顺序
++ packages：String[]，所要拦截方法所在类的包名
++ classes：Class[]，所要拦截方法所在类
++ classAnnotations：Class<? extends Annotation>[]，要拦截方法所在类的注解
++ methodAnnotations：Class<? extends Annotation>[]，要拦截方法的注解
++ methodNames：String[]，要拦截的方法名
++ seq：拦截顺序，默认为0。当同个方法有多个拦截器时，需要设置拦截顺序，从小到大执行
+
+注： 除seq之外的属性都是数组类型，属性为默认值(空数组)时，表示不作限制，否则需符合数组中的一个。属性与属性之间是与的关系，例如`@Around(packages = "com.web", methodAnnotations = RequestMapping.class)`表示在com.web包下所有类的所有具有RequestMapping注解的方法。
 
 ## 6. 文件上传下载
 集成了commons-fileupload，使用更方便
