@@ -184,7 +184,7 @@ url例`http://localhost:8080/delete/1001`
 HttpServletRequest request = HttpContext.getInstance().getRequest();
 HttpResponse response = HttpContext.getInstance().getResponse();
 ```
-## 5. aop拦截器：可用作请求过滤、方法侦听等，同个方法可设置多个拦截器
+## 5. aop拦截器：可用作请求过滤等，同个方法可设置多个拦截器
 ```java
 @Aspect
 public class WebInterceptor {
@@ -218,7 +218,25 @@ public class WebInterceptor {
 
 注： 除seq之外的属性都是数组类型，属性为默认值(空数组)时，表示不作限制，否则需符合数组中的一个。属性与属性之间是与的关系，例如`@Around(packages = "com.web", methodAnnotations = RequestMapping.class)`表示拦截所有在com.web包下的类中具有RequestMapping注解的方法。
 
-## 6. 文件上传下载
+## 6. 事件监听
+```java
+@Component
+public class TestListener {
+	private static final Logger logger = LoggerFactory.getLogger(TestListener.class);
+
+	@EventType("test")
+	public void handle(ApplicationEvent event) {
+		logger.info("do something... source:{}", event.getSource());
+	}
+}
+```
+使用@Component标记类，@EventType标记方法(可有多个方法)，EventType的value为监听的事件类型，可自定义事件，需继承ApplicationEvent。
+
+抛出事件：`ListenerTrigger.touch(new ApplicationEvent("test","this is an event"));`，ListenerTrigger有两种抛出事件的方法：
++ touch(ApplicationEvent e)：同步抛出事件
++ asyncTouch(ApplicationEvent e)：异步抛出事件
+
+## 7. 文件上传下载
 集成了commons-fileupload，使用更方便
 
 FileController.java
@@ -274,7 +292,7 @@ resources/public/upload.html
 </html>
 ```
 
-## 7. 定时任务
+## 8. 定时任务
 ```java
 @Component
 @Singleton
@@ -293,7 +311,7 @@ public class TestWorker {
 + fixedRate：执行的间隔时间
 + fixedDelay：首次执行的延时，默认为0，立即执行
 
-## 8. 全局异常处理
+## 9. 全局异常处理
 ```java
 @ControllerAdvice
 public class GlobalExceptionHandler {
@@ -310,7 +328,7 @@ public class GlobalExceptionHandler {
 + value：Throwable类型的数组，表示要捕获的异常类型
 + catchSeq：捕获顺序，同个类中有多个@ExceptionHandler方法时使用，从小到大进行捕获
 
-## 9. 项目启动初始化
+## 10. 项目启动初始化
 ```java
 @Component
 public class ProjectInit {
@@ -323,7 +341,7 @@ public class ProjectInit {
 ```
 使用@Component标记类，@Initialize标记方法(可有多个方法)，Initialize有seq属性，表示初始化顺序，默认为0，从小到大执行
 
-## 10. 更换项目favicon.ico
+## 11. 更换项目favicon.ico
 把自己的favicon.ico图片放到项目的resources目录下
 
 # 五、类似spring-data-jpa的数据库操作
