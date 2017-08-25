@@ -224,17 +224,17 @@ public class WebInterceptor {
 public class TestListener {
 	private static final Logger logger = LoggerFactory.getLogger(TestListener.class);
 
-	@EventType("test")
+	@EventHandle("test")
 	public void handle(ApplicationEvent event) {
 		logger.info("do something... source:{}", event.getSource());
 	}
 }
 ```
-使用@Component标记类，@EventType标记方法(可有多个方法)，EventType的value为监听的事件类型，可自定义事件，需继承ApplicationEvent。
+使用@Component标记类，@EventHandle标记方法(可有多个方法)，EventHandle的value为监听的事件类型，seq为事件接收顺序(有多个value相同的EventHandle方法时设置，从小到大)。可自定义事件，需继承ApplicationEvent。
 
-抛出事件：`ListenerTrigger.touch(new ApplicationEvent("test","this is an event"));`，ListenerTrigger有两种抛出事件的方法：
-+ touch(ApplicationEvent e)：同步抛出事件
-+ asyncTouch(ApplicationEvent e)：异步抛出事件
+抛出事件：`ListenerTrigger.publishEvent(new ApplicationEvent("test","this is an event"));`，ListenerTrigger有两种抛出事件的方法：
++ `publishEvent(ApplicationEvent e)`：同步抛出事件，可捕获异常，返回监听执行结果list
++ `publishEventSync(ApplicationEvent e)`：异步抛出事件，不可捕获异常，返回`List<Future>`，使用Future的get方法可获取执行结果(线程阻塞)，list存放顺序为事件接收顺序
 
 ## 7. 文件上传下载
 集成了commons-fileupload，使用更方便
