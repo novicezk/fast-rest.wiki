@@ -181,8 +181,8 @@ url例`http://localhost:8080/delete/1001`
 
 ## 4. request和response对象获取
 ```java
-HttpServletRequest request = HttpContext.getInstance().getRequest();
-HttpResponse response = HttpContext.getInstance().getResponse();
+HttpRequest request = HttpContext.getRequest();
+HttpResponse response = HttpContext.getResponse();
 ```
 ## 5. aop拦截器：可用作请求过滤等，同个方法可设置多个拦截器
 ```java
@@ -216,7 +216,7 @@ public class WebInterceptor {
 + methodNames：String[]，要拦截的方法名
 + seq：拦截顺序，默认为0。当同个方法有多个拦截器时，需要设置拦截顺序，从小到大执行
 
-注： 除seq之外的属性都是数组类型，属性为默认值(空数组)时，表示不作限制，否则需符合数组中的一个。属性与属性之间是与的关系，例如`@Around(packages = "com.web", methodAnnotations = RequestMapping.class)`表示拦截所有在com.web包下的类中具有RequestMapping注解的方法。
+注： 除seq之外的属性都是数组类型，属性为默认值(空数组)时，表示不作限制，否则需符合数组中的一个。属性与属性之间是与的关系，例如`@Around(packages = "com.zhukai.test.fast.rest.demo.web", methodAnnotations = RequestMapping.class)`表示拦截所有在com.zhukai.test.fast.rest.demo.web包下的类中具有RequestMapping注解的方法。
 
 ## 6. 事件监听
 ```java
