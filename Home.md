@@ -233,8 +233,8 @@ public class TestListener {
 使用@Component标记类，@EventHandle标记方法(可有多个方法)，EventHandle的value为监听的事件类型，seq为事件接收顺序(有多个value相同的EventHandle方法时设置，从小到大)。可自定义事件，需继承ApplicationEvent。
 
 抛出事件：`ListenerTrigger.publishEvent(new ApplicationEvent("test","this is an event"));`，ListenerTrigger有两种抛出事件的方法：
-+ `publishEvent(ApplicationEvent e)`：同步抛出事件，可捕获异常，返回监听执行结果list
-+ `publishEventSync(ApplicationEvent e)`：异步抛出事件，不可捕获异常，返回`List<Future>`，使用Future的get方法可获取执行结果(线程阻塞)，list存放顺序为事件接收顺序
++ `publishEventSync(ApplicationEvent e)`：同步抛出事件，可捕获异常，返回监听执行结果list
++ `publishEvent(ApplicationEvent e)`：异步抛出事件，不可捕获异常，返回`List<Future>`，使用Future的get方法可获取执行结果(线程阻塞)，list存放顺序为事件接收顺序
 
 ## 7. 文件上传下载
 集成了commons-fileupload，使用更方便
@@ -309,7 +309,7 @@ public class TestWorker {
 使用@Component标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
 + fixedRate：执行的间隔时间
-+ fixedDelay：首次执行的延时，默认为0，立即执行
++ fixedDelay：首次执行的延时，默认立即执行
 
 ## 9. 全局异常处理
 ```java
