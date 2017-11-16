@@ -299,17 +299,33 @@ resources/public/upload.html
 public class TestWorker {
     private static final Logger logger = LoggerFactory.getLogger(TestWorker.class);
 
-    //2分钟执行一次
+    //每2分钟执行一次
     @Scheduled(fixedRate = 2, timeUnit = TimeUnit.MINUTES)
-    public void test() {
-        logger.info("test batch ...");
+    public void test1() {
+        logger.info("test batch with Rate ...");
     }
+
+    //2分钟后执行
+    @Scheduled(fixedDelay = 2, timeUnit = TimeUnit.MINUTES)
+    public void test2() {
+        logger.info("test batch with Delay ...");
+    }
+
+    //cron表达式
+    @Scheduled(cron = "0/10 * * * * ?")
+    public void test3() {
+	logger.info("test batch with Cron ...");
+    }
+
 }
 ```
-使用@Component标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有三个属性：
+使用@Component标记类，@Scheduled标记方法(可有多个方法)，Scheduled注解有四个属性：
 + timeUnit：时间单位，默认java.util.concurrent.TimeUnit.MILLISECONDS(毫秒)
-+ fixedRate：执行的间隔时间
-+ fixedDelay：首次执行的延时，默认立即执行
++ fixedRate：执行的间隔时间，重复执行
++ fixedDelay：延迟执行时间，只执行一次
++ cron：cron表达式，[参考链接](http://blog.csdn.net/bingduanlbd/article/details/51740913)
+
+注意：fixedRate、fixedDelay或cron只能选择其中一个进行设置
 
 ## 9. 全局异常处理
 ```java
@@ -419,7 +435,7 @@ CrudRepository<T, ID>接口方法介绍
  List<UserBean> findByUsernameOrPassword(String username, String password);
  ...
 ```
-+ QueryCondition注解定义查询条件：设置QueryCondition的value属性为where后的查询添加，返回类型为List<T>或T(限制查询一条)，可使用？参数注入，如：
++ QueryCondition注解定义查询条件：设置QueryCondition的value属性为where后的查询条件，返回类型为List<T>或T(限制查询一条)，可使用？参数注入，如：
 ```java
  @QueryCondition("rolebean.id is null or rolebean.level != ?")
  List<UserBean> getAllUsersExcludeAdmin(Integer adminLevel);
