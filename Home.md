@@ -84,7 +84,7 @@ public class TestComponent2{...}
 TestComponent1 test1 = ComponentBeanFactory.getInstance().getBean(TestComponent1.class);
 TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestComponent2.class);
 ```
-2. @UnSingleton：在类上标记，声明该类非单例，每次从beanFactory获取的该类都是新的对象。
+2. @UnSingleton：在类上标记，需与Component注解结合使用，声明该类非单例，每次从beanFactory获取的该类都是新的对象。
 3. @Autowired：在类属性上标记，把各类beanFactory中对应的bean实例注入该属性，具有value属性，对应注册别名，若别名为类全名，则Autowired的value可省略，如：
 ```java
 @Autowired
