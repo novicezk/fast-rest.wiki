@@ -73,7 +73,7 @@ DataSource配置(目前仅支持MySQL，不需数据库不用写该配置)
 
 # 三、核心注解使用
 
-1. @Component：在类上标记，表示此类被bean工厂管理。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过Autowired注解注入，或：
+1. @Component：在类上标记，表示此类被bean工厂管理，为单例，每次从beanFactory获取的该类都是同一个。该注解仅有个value属性，为注册进beanFactory的别名，若不声明value，则使用类全名（包名+类名）作为别名。通过Autowired注解注入，或：
 ```java
 @Component
 public class TestComponent1{...}
@@ -84,13 +84,14 @@ public class TestComponent2{...}
 TestComponent1 test1 = ComponentBeanFactory.getInstance().getBean(TestComponent1.class);
 TestComponent2 test2 = ComponentBeanFactory.getInstance().getBean("test2", TestComponent2.class);
 ```
-2. @Autowired：在类属性上标记，把各类beanFactory中对应的bean实例注入该属性，具有value属性，对应注册别名，若别名为类全名，则Autowired的value可省略，如：
+2. @UnSingleton：在类上标记，声明该类非单例，每次从beanFactory获取的该类都是新的对象。
+3. @Autowired：在类属性上标记，把各类beanFactory中对应的bean实例注入该属性，具有value属性，对应注册别名，若别名为类全名，则Autowired的value可省略，如：
 ```java
 @Autowired
 private TestComponent1 component1;
 ```
-3. @RestController：嵌套Component注解，在类上标记，声明该类为rest类，其类和方法可使用RequestMapping注解，以提供rest服务。
-4. @RequestMapping：在rest类或其方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
+4. @RestController：嵌套Component注解，在类上标记，声明该类为rest类，其类和方法可使用RequestMapping注解，以提供rest服务。
+5. @RequestMapping：在rest类或其方法上标记，value属性声明请求路径。标记在类上，value为请求路由。方法上RequestMapping可设置method属性，设置请求方式，默认支持GET和POST。
 ```java
 @RestController
 @RequestMapping("/test")
@@ -103,9 +104,8 @@ public class TestController {
     public Message getAuthorInfo() {...}
 }
 ```
-5. @Service：嵌套Component注解，在类上标记，声明该类为服务层。
-6. @Transactional：在方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
-7. @Singleton：嵌套Component注解，在类上标记，声明该类为单例，每次从beanFactory获取的该对象都是同一个。
+6. @Service：嵌套Component注解，在类上标记，声明该类为服务层。
+7. @Transactional：在方法上标记，声明事务，当该方法执行异常时，数据库操作会回滚。
 8. @Configure：在类上标记，声明该类为配置类，ServerConfig和DataSource为默认配置类，可通过`ConfigureBeanFactory.getInstance().getBean(ServerConfig.class)`或Autowired注解获得。该注解有三个属性：
 + value：类似Component注解的value
 + properties：与配置类对应的配置文件名，默认application.properties
