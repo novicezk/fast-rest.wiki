@@ -3,7 +3,7 @@
 # 一、文件资源
 1. 项目web静态资源(html、css、js等)，放在项目resources/public目录下，例：
 
-![](https://zhukai-git.github.io/static_file.png)
+![](https://novicezk.github.io/static_file.png)
 
 服务启动后访问：`http://ip:port/login.html`
 
