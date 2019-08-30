@@ -1,1 +1,1 @@
-### 若框架或文档有任何问题，请在[Issues](https://github.com/zhukai-git/integration/issues)中提出
+### 想要沟通交流，欢迎在[Issues](https://github.com/zhukai-git/integration/issues)中提出
